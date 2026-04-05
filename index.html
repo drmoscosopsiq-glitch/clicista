@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#639922">
+<title>Ciclista DR</title>
+<style>
+  :root {
+    --green: #3B6D11; --green-light: #EAF3DE; --green-mid: #639922;
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-mid: #378ADD;
+    --amber: #854F0B; --amber-light: #FAEEDA; --amber-mid: #BA7517;
+    --coral: #993C1D; --coral-light: #FAECE7;
+    --teal: #0F6E56; --teal-light: #E1F5EE; --teal-mid: #1D9E75;
+    --bg: #ffffff; --bg2: #f5f5f5; --bg3: #eeeeee;
+    --text: #1a1a1a; --text2: #666666; --text3: #999999;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --radius: 12px; --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212; --bg2: #1e1e1e; --bg3: #2a2a2a;
+      --text: #f0f0f0; --text2: #aaaaaa; --text3: #666666;
+      --border: rgba(255,255,255,0.12); --border2: rgba(255,255,255,0.22);
+      --green-light: #1a2e0a; --teal-light: #062019;
+      --amber-light: #2a1a04; --blue-light: #071a30; --coral-light: #2a0e07;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 16px; }
+
+  /* Layout */
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  #content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px 0; }
+  .screen { display: none; padding-bottom: 20px; }
+  .screen.active { display: block; animation: fadein 0.2s; }
+  @keyframes fadein { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+
+  /* Bottom nav */
+  #nav { display: flex; background: var(--bg); border-top: 0.5px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  .nav-btn { flex:1; border:none; background:transparent; padding:10px 4px 8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--text2); font-size:10px; font-family:inherit; }
+  .nav-btn.active { color: var(--green-mid); }
+  .nav-icon { font-size:20px; line-height:1; }
+
+  /* Typography */
+  .screen-title { font-size:22px; font-weight:600; color:var(--text); }
+  .screen-sub { font-size:13px; color:var(--text2); margin-top:2px; margin-bottom:18px; }
+  .section-label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+
+  /* Cards */
+  .card { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; }
+  .card2 { background:var(--bg2); border-radius:var(--radius-sm); padding:12px; }
+
+  /* Metric grid */
+  .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .metric-card { background:var(--bg2); border-radius:var(--radius-sm); padding:12px; }
+  .metric-lbl { font-size:11px; color:var(--text2); margin-bottom:3px; }
+  .metric-val { font-size:20px; font-weight:600; color:var(--text); }
+  .metric-unit { font-size:11px; color:var(--text2); }
+
+  /* Badges */
+  .badge { display:inline-block; font-size:11px; padding:3px 10px; border-radius:20px; font-weight:500; }
+  .bg { background:var(--green-light); color:var(--green); }
+  .ba { background:var(--amber-light); color:var(--amber); }
+  .bb { background:var(--blue-light); color:var(--blue); }
+  .bt { background:var(--teal-light); color:var(--teal); }
+
+  /* Inputs */
+  .form-row { margin-bottom:14px; }
+  .form-lbl { font-size:13px; color:var(--text2); margin-bottom:6px; display:block; }
+  .form-input {
+    width:100%; padding:11px 12px; border:0.5px solid var(--border2);
+    border-radius:var(--radius-sm); font-size:15px; font-family:inherit;
+    background:var(--bg); color:var(--text); appearance:none;
+  }
+  .form-input:focus { outline:none; border-color:var(--green-mid); }
+  .btn-primary {
+    width:100%; padding:13px; background:var(--green-mid); color:white;
+    border:none; border-radius:var(--radius-sm); font-size:15px; font-family:inherit;
+    cursor:pointer; font-weight:600; letter-spacing:.01em;
+  }
+  .btn-primary:active { opacity:.85; transform:scale(.99); }
+  .btn-sm { padding:8px 14px; background:transparent; border:0.5px solid var(--border2); border-radius:var(--radius-sm); font-size:13px; font-family:inherit; cursor:pointer; color:var(--text); }
+
+  /* Tip box */
+  .tip { background:var(--teal-light); border-radius:var(--radius-sm); padding:12px; margin-bottom:12px; }
+  .tip-title { font-size:12px; font-weight:600; color:var(--teal); margin-bottom:3px; }
+  .tip-text { font-size:13px; color:var(--teal); line-height:1.5; }
+
+  /* Mini bar chart */
+  .mini-chart { height:80px; display:flex; align-items:flex-end; gap:4px; padding:4px 0 0; }
+  .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .bar { width:100%; border-radius:3px 3px 0 0; min-height:4px; }
+  .bar-lbl { font-size:9px; color:var(--text3); }
+
+  /* Plan */
+  .week-card { border:0.5px solid var(--border); border-radius:var(--radius); margin-bottom:10px; overflow:hidden; }
+  .week-hdr { padding:12px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:var(--bg2); }
+  .week-hdr-l { display:flex; flex-direction:column; gap:2px; }
+  .week-num { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:.05em; }
+  .week-name { font-size:14px; font-weight:600; color:var(--text); }
+  .week-focus { font-size:12px; color:var(--text2); margin-top:1px; }
+  .week-km-tag { font-size:12px; color:var(--green); background:var(--green-light); padding:3px 8px; border-radius:20px; white-space:nowrap; }
+  .week-body { display:none; padding:8px 16px 12px; border-top:0.5px solid var(--border); }
+  .week-body.open { display:block; }
+  .week-current .week-hdr { background:var(--green-light); }
+  .week-current .week-num { color:var(--green); }
+  .plan-day { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:0.5px solid var(--border); }
+  .plan-day:last-child { border-bottom:none; }
+  .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+  .dot-rest { background:var(--border2); }
+  .dot-easy { background:var(--green-mid); }
+  .dot-mod { background:var(--amber-mid); }
+  .dot-hard { background:var(--coral); }
+  .plan-day-name { font-size:12px; font-weight:600; color:var(--text); min-width:70px; }
+  .plan-day-desc { font-size:12px; color:var(--text2); flex:1; line-height:1.4; }
+  .plan-day-km { font-size:12px; font-weight:600; color:var(--green-mid); flex-shrink:0; }
+  .now-badge { font-size:10px; background:var(--green-mid); color:white; padding:2px 6px; border-radius:20px; margin-left:4px; }
+
+  /* Progress bar */
+  .prog-wrap { height:6px; background:var(--bg3); border-radius:3px; margin-top:8px; overflow:hidden; }
+  .prog-bar { height:6px; background:var(--green-mid); border-radius:3px; transition:width .4s; }
+
+  /* Log items */
+  .log-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:0.5px solid var(--border); }
+  .log-item:last-child { border-bottom:none; }
+  .log-date { font-size:13px; color:var(--text2); }
+  .log-val { font-size:15px; font-weight:600; color:var(--text); }
+  .d-down { color:var(--green-mid); font-size:12px; margin-left:5px; }
+  .d-up { color:var(--coral); font-size:12px; margin-left:5px; }
+
+  /* Ride items */
+  .ride-item { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:0.5px solid var(--border); }
+  .ride-item:last-child { border-bottom:none; }
+  .ride-ico { width:38px; height:38px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; font-size:18px; background:var(--green-light); flex-shrink:0; }
+  .ride-info { flex:1; min-width:0; }
+  .ride-date { font-size:11px; color:var(--text2); }
+  .ride-type { font-size:14px; font-weight:600; color:var(--text); }
+  .ride-stats { font-size:12px; color:var(--text2); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ride-km { font-size:15px; font-weight:600; color:var(--green-mid); text-align:right; flex-shrink:0; }
+
+  /* Meal items */
+  .meal-item { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:0.5px solid var(--border); }
+  .meal-item:last-child { border-bottom:none; }
+  .meal-ico { font-size:22px; flex-shrink:0; margin-top:1px; }
+  .meal-name { font-size:14px; font-weight:600; color:var(--text); }
+  .meal-desc { font-size:12px; color:var(--text2); margin-top:2px; line-height:1.4; }
+  .meal-cal { font-size:12px; color:var(--teal); font-weight:500; margin-top:3px; }
+
+  /* BMI */
+  .bmi-bar { height:8px; border-radius:4px; background:linear-gradient(to right,#378ADD,#639922,#EF9F27,#E24B4A); margin:8px 0 4px; position:relative; }
+  .bmi-marker { position:absolute; top:-4px; width:16px; height:16px; border-radius:50%; background:var(--text); border:2px solid var(--bg); }
+  .bmi-labels { display:flex; justify-content:space-between; font-size:10px; color:var(--text2); }
+
+  /* Empty state */
+  .empty { font-size:13px; color:var(--text2); padding:16px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="content">
+
+    <!-- HOME -->
+    <div class="screen active" id="s-home">
+      <div class="screen-title">Hola, Dr. Alberth</div>
+      <div class="screen-sub" id="home-date">—</div>
+      <div class="tip"><div class="tip-title">💡 Consejo del día</div><div class="tip-text" id="tip-text">—</div></div>
+      <div class="metric-grid">
+        <div class="metric-card"><div class="metric-lbl">Peso actual</div><div class="metric-val" id="h-weight">--</div><div class="metric-unit">kg</div></div>
+        <div class="metric-card"><div class="metric-lbl">Meta de peso</div><div class="metric-val" id="h-goal">--</div><div class="metric-unit">kg</div></div>
+        <div class="metric-card"><div class="metric-lbl">Km esta semana</div><div class="metric-val" id="h-km">0</div><div class="metric-unit">km</div></div>
+        <div class="metric-card"><div class="metric-lbl">Total salidas</div><div class="metric-val" id="h-rides">0</div><div class="metric-unit">salidas</div></div>
+      </div>
+      <div class="card"><div class="section-label">Progreso de peso</div><div class="mini-chart" id="h-chart"></div></div>
+      <div class="card"><div class="section-label">Semana actual del plan</div><div id="h-plan"></div></div>
+    </div>
+
+    <!-- PESO -->
+    <div class="screen" id="s-peso">
+      <div class="screen-title">Peso & IMC</div>
+      <div class="screen-sub">Registro diario</div>
+      <div class="card">
+        <div class="section-label">Registrar hoy</div>
+        <div class="form-row"><label class="form-lbl">Peso (kg)</label><input class="form-input" type="number" id="iw" placeholder="Ej. 78.5" step="0.1" inputmode="decimal"></div>
+        <div class="form-row"><label class="form-lbl">Meta de peso (kg)</label><input class="form-input" type="number" id="ig" placeholder="Ej. 72.0" step="0.1" inputmode="decimal"></div>
+        <div class="form-row"><label class="form-lbl">Tu altura (cm)</label><input class="form-input" type="number" id="ih" placeholder="Ej. 175" step="1" inputmode="numeric"></div>
+        <button class="btn-primary" onclick="saveWeight()">Guardar</button>
+      </div>
+      <div class="card" id="bmi-card" style="display:none;">
+        <div class="section-label">Índice de masa corporal</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin:8px 0;"><span style="font-size:28px;font-weight:700;" id="bmi-val">--</span><span id="bmi-badge"></span></div>
+        <div class="bmi-bar"><div class="bmi-marker" id="bmi-marker"></div></div>
+        <div class="bmi-labels"><span>Bajo</span><span>Normal</span><span>Sobrepeso</span><span>Obeso</span></div>
+      </div>
+      <div class="card"><div class="section-label">Historial</div><div id="weight-log"><div class="empty">Sin registros aún</div></div></div>
+    </div>
+
+    <!-- SALIDAS -->
+    <div class="screen" id="s-ciclo">
+      <div class="screen-title">Mis salidas</div>
+      <div class="screen-sub">Scott Contral 20</div>
+      <div class="card">
+        <div class="section-label">Registrar salida</div>
+        <div class="form-row"><label class="form-lbl">Distancia (km)</label><input class="form-input" type="number" id="rk" placeholder="Ej. 20.5" step="0.1" inputmode="decimal"></div>
+        <div class="form-row"><label class="form-lbl">Duración (min)</label><input class="form-input" type="number" id="rm" placeholder="Ej. 60" step="1" inputmode="numeric"></div>
+        <div class="form-row"><label class="form-lbl">Tipo</label>
+          <select class="form-input" id="rt"><option>Rodaje suave</option><option>Entrenamiento</option><option>Fondo largo</option><option>Intervalos</option></select>
+        </div>
+        <div class="form-row"><label class="form-lbl">Nota (opcional)</label><input class="form-input" type="text" id="rn" placeholder="Ej. me sentí bien"></div>
+        <button class="btn-primary" onclick="saveRide()">Guardar salida</button>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card"><div class="metric-lbl">Km totales</div><div class="metric-val" id="total-km">15.0</div><div class="metric-unit">km</div></div>
+        <div class="metric-card"><div class="metric-lbl">Km esta semana</div><div class="metric-val" id="week-km">0</div><div class="metric-unit">km</div></div>
+      </div>
+      <div class="card"><div class="section-label">Historial de salidas</div><div id="ride-log"><div class="empty">Sin salidas aún</div></div></div>
+    </div>
+
+    <!-- PLAN -->
+    <div class="screen" id="s-plan">
+      <div class="screen-title">Plan de entrenamiento</div>
+      <div class="screen-sub">Mar · Jue · Fin de semana — 8 semanas</div>
+      <div class="tip"><div class="tip-title">📌 Tu punto de partida</div><div class="tip-text">Comenzaste el jue 27 mar con 15 km planos. El plan crece despacio para que el cuerpo se adapte sin lesiones.</div></div>
+      <div class="card" style="padding:12px 16px;">
+        <div class="section-label">Progreso del programa</div>
+        <div id="plan-prog-lbl" style="font-size:13px;color:var(--text2);margin-bottom:6px;"></div>
+        <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:12%"></div></div>
+      </div>
+      <div id="plan-list"></div>
+      <div class="card">
+        <div class="section-label">Leyenda</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="dot dot-easy"></div>Suave — disfruta y consolida</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="dot dot-mod"></div>Moderado — empuja un poco</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="dot dot-hard"></div>Fuerte — desafíate</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><div class="dot dot-rest"></div>Descanso — parte del plan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIETA -->
+    <div class="screen" id="s-dieta">
+      <div class="screen-title">Dieta del ciclista</div>
+      <div class="screen-sub">Económica · Para el Caribe · Sin suplementos</div>
+      <div class="tip"><div class="tip-title">🥗 Regla de oro</div><div class="tip-text">Carbohidratos antes de rodar, proteína después. Comida real del mercado. El maní, el huevo y la banana son tus mejores aliados.</div></div>
+      <div class="card"><div class="section-label">Día de entrenamiento (Mar · Jue · Fin de semana)</div><div id="diet-train"></div></div>
+      <div class="card"><div class="section-label">Día de descanso (Lun · Mié · Vie)</div><div id="diet-rest"></div></div>
+      <div class="card"><div class="section-label">Alimentos estrella asequibles</div><div id="diet-foods"></div></div>
+      <div class="card">
+        <div class="section-label">Hidratación</div>
+        <div class="meal-item"><div class="meal-ico">💧</div><div><div class="meal-name">Base diaria</div><div class="meal-desc">2.5–3 litros. En el Caribe suma 500 ml extra por el calor.</div></div></div>
+        <div class="meal-item"><div class="meal-ico">🚴</div><div><div class="meal-name">Durante el rodaje</div><div class="meal-desc">500 ml por cada hora pedaleando. Bebe antes de tener sed.</div></div></div>
+        <div class="meal-item"><div class="meal-ico">🍌</div><div><div class="meal-name">Electrolitos naturales</div><div class="meal-desc">Banana + pizca de sal en el agua = igual de efectivo que bebidas deportivas caras.</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <div id="nav">
+    <button class="nav-btn active" onclick="nav('home',this)"><span class="nav-icon">🏠</span><span>Inicio</span></button>
+    <button class="nav-btn" onclick="nav('peso',this)"><span class="nav-icon">⚖️</span><span>Peso</span></button>
+    <button class="nav-btn" onclick="nav('ciclo',this)"><span class="nav-icon">🚴</span><span>Salidas</span></button>
+    <button class="nav-btn" onclick="nav('plan',this)"><span class="nav-icon">📅</span><span>Plan</span></button>
+    <button class="nav-btn" onclick="nav('dieta',this)"><span class="nav-icon">🥗</span><span>Dieta</span></button>
+  </div>
+</div>
+
+<script>
+const KW='cy_w',KR='cy_r',KM='cy_m';
+function ld(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}}
+function ldO(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}}
+function sv(k,v){localStorage.setItem(k,JSON.stringify(v))}
+
+const START=new Date('2026-03-27T00:00:00');
+
+const TIPS=[
+  'En el Caribe, sal temprano (6-8am) o al atardecer (5-7pm) para evitar el golpe de calor.',
+  'Rueda con cadencia alta (80-90 rpm) en vez de fuerza bruta. Cuidas las rodillas y llegas más lejos.',
+  'El descanso es entrenamiento. Tu cuerpo mejora cuando NO estás en la bici.',
+  'Post-ride: come proteína en los primeros 30 min. 2 huevos o un muslo de pollo son perfectos.',
+  'Lleva siempre una banana o pan en el bolsillo. Es tu gasolina de emergencia más barata.',
+  'Revisa la presión de las llantas antes de cada salida. Llantas bajas = pedaleo más duro.',
+  'Hidrata antes de tener sed. Cuando tienes sed ya empezaste a deshidratarte.',
+  'Consistencia > intensidad. 3 salidas cortas por semana valen más que una larga y nada más.',
+  'Aprende a leer tu cuerpo. Dolor de piernas = normal. Dolor de rodillas = para y revisa.',
+  'Con el tiempo notarás que las mismas rutas te cuestan menos. Eso es la forma física creciendo.'
+];
+
+const PLAN=[
+  {label:'Primera rueda',focus:'Adaptación — conoce la bici',days:[
+    {n:'Mar 1 abr',t:'easy',km:12,d:'Rodaje suave, siente la cadencia'},
+    {n:'Jue 27 mar',t:'easy',km:15,d:'✅ ¡Ya lo hiciste! Tu primera salida'},
+    {n:'Sáb/Dom',t:'mod',km:18,d:'Primer fondo del fin de semana. Ve despacio'}
+  ],total:45},
+  {label:'Construyendo base',focus:'Volumen bajo, ritmo constante',days:[
+    {n:'Martes',t:'easy',km:15,d:'Rodaje suave, trabaja la postura en la bici'},
+    {n:'Jueves',t:'mod',km:18,d:'Un poco más de esfuerzo los últimos 5 km'},
+    {n:'Fin de semana',t:'mod',km:22,d:'Fondo progresivo. Si hay subida suave, mejor'}
+  ],total:55},
+  {label:'Más distancia',focus:'Acostumbra el cuerpo al volumen',days:[
+    {n:'Martes',t:'easy',km:18,d:'Rodaje cómodo, cadencia 80-90 rpm'},
+    {n:'Jueves',t:'mod',km:20,d:'Mantén ritmo constante toda la salida'},
+    {n:'Fin de semana',t:'hard',km:28,d:'Tu fondo más largo hasta ahora. Lleva agua y banana'}
+  ],total:66},
+  {label:'Semana de recuperación',focus:'El cuerpo mejora descansando',days:[
+    {n:'Martes',t:'easy',km:14,d:'Rodaje muy suave, sin esfuerzo'},
+    {n:'Jueves',t:'easy',km:16,d:'Cómodo, sin presión'},
+    {n:'Fin de semana',t:'mod',km:20,d:'Fondo moderado, no el más largo'}
+  ],total:50},
+  {label:'Intensidad moderada',focus:'Introduce algo de ritmo',days:[
+    {n:'Martes',t:'easy',km:20,d:'Rodaje suave con 2×5 min a ritmo más rápido'},
+    {n:'Jueves',t:'mod',km:22,d:'Ritmo sostenido, sin parar'},
+    {n:'Fin de semana',t:'hard',km:35,d:'Fondo largo. Para si es necesario, no hay apuro'}
+  ],total:77},
+  {label:'Consolidando',focus:'Más kilómetros, más confianza',days:[
+    {n:'Martes',t:'mod',km:22,d:'Ritmo cómodo-rápido toda la salida'},
+    {n:'Jueves',t:'easy',km:18,d:'Recuperación activa, piernas sueltas'},
+    {n:'Fin de semana',t:'hard',km:40,d:'Tu primer fondo serio. Lleva snack y agua suficiente'}
+  ],total:80},
+  {label:'Pico de forma',focus:'Tu mejor nivel del programa',days:[
+    {n:'Martes',t:'mod',km:25,d:'Ritmo medio-alto. Nota cuánto mejoraste'},
+    {n:'Jueves',t:'hard',km:22,d:'3×8 min a ritmo fuerte con 5 min de descanso'},
+    {n:'Fin de semana',t:'hard',km:50,d:'¡50 km! Tu logro de la semana'}
+  ],total:97},
+  {label:'¡Lo lograste!',focus:'8 semanas de consistencia',days:[
+    {n:'Martes',t:'easy',km:20,d:'Rodaje tranquilo, reflexiona cuánto avanzaste'},
+    {n:'Jueves',t:'easy',km:18,d:'Último entrenamiento serio. ¡Qué orgullo!'},
+    {n:'Fin de semana',t:'mod',km:40,d:'🎉 Salida de celebración. ¡Invita a alguien!'}
+  ],total:78}
+];
+
+const DTRAIN=[
+  {i:'🌅',n:'Pre-rodaje (1h antes)',d:'Avena con banana y miel, o 2 tostadas con mermelada.',c:'~350 kcal'},
+  {i:'🚴',n:'Durante (si >60 min)',d:'Banana o trozo de pan cada 45 min. Agua con pizca de sal.',c:'Según necesidad'},
+  {i:'💪',n:'Post-ride (primeros 30 min)',d:'2 huevos + arroz + ensalada. O pollo guisado con vegetales.',c:'~500 kcal'},
+  {i:'🍽️',n:'Almuerzo / cena',d:'Arroz + habichuelas + proteína + ensalada.',c:'~600 kcal'},
+  {i:'🌙',n:'Merienda nocturna',d:'Vaso de leche o yogur. Ayuda a recuperar músculo mientras duermes.',c:'~150 kcal'}
+];
+const DREST=[
+  {i:'🌅',n:'Desayuno',d:'Huevos revueltos + fruta de temporada + café o té sin azúcar.',c:'~350 kcal'},
+  {i:'🍽️',n:'Almuerzo',d:'Ensalada grande + proteína magra. Menos arroz hoy.',c:'~450 kcal'},
+  {i:'🌙',n:'Cena ligera',d:'Sopa, vegetales y pollo o pescado. El cuerpo descansa y repara.',c:'~400 kcal'}
+];
+const DFOODS=[
+  {i:'🍌',n:'Banana',d:'Potasio + carbohidratos rápidos. El snack del ciclista.'},
+  {i:'🥚',n:'Huevo',d:'Proteína completa. 2 huevos post-ride = recuperación ideal a bajo costo.'},
+  {i:'🍚',n:'Arroz',d:'Tu principal fuente de energía. Carga antes de salidas largas.'},
+  {i:'🍠',n:'Batata / ñame',d:'Carbohidrato complejo con vitaminas. Perfecto la noche antes de un fondo.'},
+  {i:'🐔',n:'Pollo',d:'Proteína magra y barata. Hierve, asa o guisa con poco aceite.'},
+  {i:'🥜',n:'Maní / habichuelas',d:'Proteína vegetal + grasas buenas. Merienda perfecta entre salidas.'},
+  {i:'🐟',n:'Pescado',d:'Proteína + omega-3 para las articulaciones. Económico en el Caribe.'},
+  {i:'🥬',n:'Vegetales del mercado',d:'Compra lo de temporada: más fresco y más barato.'}
+];
+
+function getCW(){return Math.min(7,Math.max(0,Math.floor((new Date()-START)/(7*86400000))))}
+
+function nav(s,btn){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('s-'+s).classList.add('active');
+  btn.classList.add('active');
+  const fns={home:renderHome,peso:renderPeso,ciclo:renderCiclo,plan:renderPlan,dieta:renderDieta};
+  if(fns[s]) fns[s]();
+  document.getElementById('content').scrollTop=0;
+}
+
+function renderHome(){
+  const now=new Date();
+  document.getElementById('home-date').textContent=now.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('tip-text').textContent=TIPS[now.getDate()%TIPS.length];
+  const ws=ld(KW),meta=ldO(KM),rides=ld(KR);
+  document.getElementById('h-weight').textContent=ws.length?ws[ws.length-1].val.toFixed(1):'--';
+  document.getElementById('h-goal').textContent=meta.goal||'--';
+  const wS=new Date(now);wS.setDate(now.getDate()-now.getDay());
+  const wkm=rides.filter(r=>new Date(r.date)>=wS).reduce((a,r)=>a+r.km,0);
+  document.getElementById('h-km').textContent=wkm.toFixed(1);
+  document.getElementById('h-rides').textContent=rides.length;
+  renderMiniChart(ws.slice(-7));
+  const cw=getCW(),w=PLAN[cw];
+  document.getElementById('h-plan').innerHTML=
+    `<div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Semana ${cw+1} — ${w.label}</div>`+
+    w.days.map(d=>`<div class="plan-day"><div class="dot dot-${d.t}"></div><div class="plan-day-name">${d.n}</div><div class="plan-day-km">${d.km} km</div></div>`).join('');
+}
+
+function renderMiniChart(ws){
+  const el=document.getElementById('h-chart');
+  if(!ws.length){el.innerHTML='<div class="empty">Sin registros aún</div>';return;}
+  const vals=ws.map(w=>w.val),mn=Math.min(...vals)-0.5,mx=Math.max(...vals)+0.5;
+  el.innerHTML=ws.map(w=>{
+    const pct=((w.val-mn)/(mx-mn))*60+10;
+    const d=new Date(w.date);
+    return `<div class="bar-col"><div class="bar" style="height:${pct.toFixed(0)}px;background:var(--green-mid);opacity:.8;"></div><div class="bar-lbl">${d.getDate()}/${d.getMonth()+1}</div></div>`;
+  }).join('');
+}
+
+function saveWeight(){
+  const val=parseFloat(document.getElementById('iw').value);
+  const goal=parseFloat(document.getElementById('ig').value);
+  const height=parseFloat(document.getElementById('ih').value);
+  if(!val||val<30||val>300){alert('Ingresa un peso válido');return;}
+  const ws=ld(KW);ws.push({val,date:new Date().toISOString()});sv(KW,ws);
+  const meta=ldO(KM);
+  if(goal)meta.goal=goal;
+  if(height)meta.height=height;
+  sv(KM,meta);
+  document.getElementById('iw').value='';
+  renderPeso();
+}
+
+function renderPeso(){
+  const ws=ld(KW),meta=ldO(KM);
+  if(meta.goal)document.getElementById('ig').value=meta.goal;
+  if(meta.height)document.getElementById('ih').value=meta.height;
+  if(ws.length&&meta.height){
+    const bmi=ws[ws.length-1].val/Math.pow(meta.height/100,2);
+    document.getElementById('bmi-card').style.display='block';
+    document.getElementById('bmi-val').textContent=bmi.toFixed(1);
+    let cat,cls;
+    if(bmi<18.5){cat='Bajo peso';cls='bb';}
+    else if(bmi<25){cat='Normal';cls='bg';}
+    else if(bmi<30){cat='Sobrepeso';cls='ba';}
+    else{cat='Obesidad';cls='ba';}
+    document.getElementById('bmi-badge').innerHTML=`<span class="badge ${cls}">${cat}</span>`;
+    const pct=Math.min(95,Math.max(5,(bmi-15)/25*100));
+    document.getElementById('bmi-marker').style.left=`calc(${pct.toFixed(0)}% - 8px)`;
+  }
+  const el=document.getElementById('weight-log');
+  if(!ws.length){el.innerHTML='<div class="empty">Sin registros aún</div>';return;}
+  el.innerHTML=[...ws].reverse().slice(0,10).map((w,i,arr)=>{
+    const prev=arr[i+1];
+    let delta='';
+    if(prev){const d=w.val-prev.val;const s=d<0?'▼':'▲';const c=d<0?'d-down':'d-up';delta=`<span class="${c}">${s} ${Math.abs(d).toFixed(1)} kg</span>`;}
+    const dt=new Date(w.date);
+    return `<div class="log-item"><span class="log-date">${dt.toLocaleDateString('es-DO',{day:'numeric',month:'short'})}</span><span class="log-val">${w.val.toFixed(1)} kg${delta}</span></div>`;
+  }).join('');
+}
+
+function saveRide(){
+  const km=parseFloat(document.getElementById('rk').value);
+  const min=parseInt(document.getElementById('rm').value)||0;
+  const type=document.getElementById('rt').value;
+  const note=document.getElementById('rn').value;
+  if(!km||km<0.1){alert('Ingresa una distancia válida');return;}
+  const rides=ld(KR);rides.push({km,min,type,note,date:new Date().toISOString()});sv(KR,rides);
+  document.getElementById('rk').value='';document.getElementById('rm').value='';document.getElementById('rn').value='';
+  renderCiclo();
+}
+
+function renderCiclo(){
+  const rides=ld(KR);
+  const totalKm=rides.reduce((a,r)=>a+r.km,0)+15;
+  document.getElementById('total-km').textContent=totalKm.toFixed(1);
+  const now=new Date(),wS=new Date(now);wS.setDate(now.getDate()-now.getDay());
+  const wkm=rides.filter(r=>new Date(r.date)>=wS).reduce((a,r)=>a+r.km,0);
+  document.getElementById('week-km').textContent=wkm.toFixed(1);
+  const el=document.getElementById('ride-log');
+  const all=[{km:15,min:0,type:'Rodaje suave',note:'Primera salida 🎉',date:START.toISOString()},...rides];
+  if(all.length===1&&rides.length===0){el.innerHTML='<div class="empty">Solo la salida inicial por ahora</div>';return;}
+  el.innerHTML=[...all].reverse().slice(0,12).map(r=>{
+    const d=new Date(r.date);
+    const spd=r.min>0?` · ${(r.km/r.min*60).toFixed(1)} km/h`:'';
+    const note=r.note?` · ${r.note}`:'';
+    return `<div class="ride-item"><div class="ride-ico">🚴</div><div class="ride-info"><div class="ride-date">${d.toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric'})}</div><div class="ride-type">${r.type}</div><div class="ride-stats">${r.min?r.min+' min':''}${spd}${note}</div></div><div class="ride-km">${r.km.toFixed(1)}<br><span style="font-size:10px;color:var(--text2);">km</span></div></div>`;
+  }).join('');
+}
+
+function renderPlan(){
+  const cw=getCW();
+  document.getElementById('plan-prog-lbl').textContent=`Semana ${cw+1} de 8 — ${PLAN[cw].label}`;
+  document.getElementById('prog-bar').style.width=`${((cw+1)/8*100).toFixed(0)}%`;
+  document.getElementById('plan-list').innerHTML=PLAN.map((w,i)=>{
+    const isCur=i===cw,isPast=i<cw;
+    const body=w.days.map(d=>`<div class="plan-day"><div class="dot dot-${d.t}"></div><div class="plan-day-name">${d.n}</div><div class="plan-day-desc">${d.d}</div><div class="plan-day-km">${d.km} km</div></div>`).join('');
+    return `<div class="week-card ${isCur?'week-current':''}">
+      <div class="week-hdr" onclick="tw(${i})">
+        <div class="week-hdr-l">
+          <span class="week-num">Semana ${i+1} ${isCur?'<span class="now-badge">Ahora</span>':isPast?'✅':''}</span>
+          <span class="week-name">${w.label}</span>
+          <span class="week-focus">${w.focus}</span>
+        </div>
+        <span class="week-km-tag">${w.total} km</span>
+      </div>
+      <div class="week-body ${isCur?'open':''}" id="wb${i}">${body}</div>
+    </div>`;
+  }).join('');
+}
+
+function tw(i){document.getElementById('wb'+i).classList.toggle('open');}
+
+function renderDieta(){
+  const mi=m=>`<div class="meal-item"><div class="meal-ico">${m.i}</div><div><div class="meal-name">${m.n}</div><div class="meal-desc">${m.d}</div>${m.c?`<div class="meal-cal">${m.c}</div>`:''}</div></div>`;
+  document.getElementById('diet-train').innerHTML=DTRAIN.map(mi).join('');
+  document.getElementById('diet-rest').innerHTML=DREST.map(mi).join('');
+  document.getElementById('diet-foods').innerHTML=DFOODS.map(mi).join('');
+}
+
+// Init
+renderHome();
+renderDieta();
+renderPlan();
+</script>
+</body>
+</html>
